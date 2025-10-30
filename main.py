@@ -8,20 +8,22 @@ from os import path
 from shader import Shader
 from shapes import Sphere
 from scene import Thing, Camera, Light
+import stellar
 
 class App(window.Window):
 	def __init__(self):
 		config = gl.Config(sample_buffers=1, samples=4, depth_size=16, double_buffer=True)
 		try:
 			super(App, self).__init__(resizable=True, config=config, vsync=False, width=800, height=600)
-		except pyglet.window.NoSuchConfigException:
+		except window.NoSuchConfigException:
 			super(App, self).__init__(resizable=True)
 		self.isBumpy = True
 		self.scene = Thing()
 		self.camera = Camera()
+		self.cat = stellar.Star.getCatalog('sao_vm7')
 		clock.schedule(self.update)
 		gl.glClearColor(0., 0., 0., 1.)
-		gl.glColor4f(1.0, 0.0, 0.0, 0.5)
+		#gl.glColor4f(1.0, 0.0, 0.0, 0.5)
 		gl.glEnable(gl.GL_DEPTH_TEST)
 		gl.glEnable(gl.GL_CULL_FACE)
 		gl.glEnable(gl.GL_BLEND)
@@ -44,6 +46,13 @@ class App(window.Window):
 	def on_draw(self):
 		gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
 		gl.glLoadIdentity()
+		self.camera.tgt = -1 * self.camera.eye
+		self.camera.eye = Vec3(0.,0.,0)
+		self.camera.apply()
+		stellar.Star.renderCatalog(self.cat, self.camera.zFar)
+		gl.glLoadIdentity()
+		self.camera.eye = -1 * self.camera.tgt
+		self.camera.tgt = Vec3(0.,0.,0.)
 		self.camera.apply()
 		self.scene.chain()
 
@@ -73,14 +82,14 @@ class App(window.Window):
 if __name__ == "__main__":
 	a = App()
 	a.camera.eye = Vec3(6., -2., 2.)
-	s = Sphere(0.5, 65)
+	s = Sphere(0.5, 10)
 	s.angVel = 0.5 * Vec3(0.,0.,1.)
 	s.material.shininess = 8.
-	s.material.addShader("daynight_bumpy_textured_phong.v.glsl", "daynight_bumpy_textured_phong.f.glsl")
+	s.material.addShader("data/shaders/daynight_bumpy_textured_phong.v.glsl", "data/shaders/daynight_bumpy_textured_phong.f.glsl")
 	s.material.parameters['isBumpy'] = int(a.isBumpy)
-	s.material.addTexture("earth-4096x2048-bluemarble.png")
-	s.material.addTexture("earth-4096x2048-normal.png")
-	s.material.addTexture("earth-4096x2048-night.png")
+	s.material.addTexture("data/textures/earth-4096x2048-bluemarble.png")
+	s.material.addTexture("data/textures/earth-4096x2048-normal.png")
+	s.material.addTexture("data/textures/earth-4096x2048-night.png")
 	a.scene.children.append(s)
 	l = Light()
 	l.position = Vec3(0.,-10.,0.)

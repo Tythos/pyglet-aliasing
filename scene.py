@@ -12,8 +12,13 @@ class Camera(object):
 		self.eye = Vec3(1.,0.,0.)
 		self.tgt = Vec3(0.,0.,0.)
 		self.up = Vec3(0.,0.,1.)
+		self.yFov_rad = 45. * pi/180
+		self.xFov_rad = 45. * pi/180
+		self.zNear = 1.0
+		self.zFar = 10.
 		
 	def apply(self):
+		#gl.gluPerspective(self.yFov_rad * 180/pi, self.xFov_rad / self.yFov_rad, self.zNear, self.zFar)
 		gl.gluLookAt(self.eye[0], self.eye[1], self.eye[2], self.tgt[0], self.tgt[1], self.tgt[2], self.up[0], self.up[1], self.up[2])
 		
 	def sphericalRotation(self, dTht_rad, dPhi_rad):
