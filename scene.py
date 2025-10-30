@@ -1,4 +1,5 @@
-"""Fundamental elements for scene management
+"""
+Fundamental elements for scene management
 """
 
 from linal import Vec3, Mat3, Rot, raw
@@ -8,7 +9,14 @@ from os import path
 from math import sin, cos, atan2, sqrt, pi
 
 class Camera(object):
+	"""
+	Camera class; defines the camera's position, target, and up vector
+	"""
+
 	def __init__(self):
+		"""
+		Initialize the camera
+		"""
 		self.eye = Vec3(1.,0.,0.)
 		self.tgt = Vec3(0.,0.,0.)
 		self.up = Vec3(0.,0.,1.)
@@ -18,10 +26,16 @@ class Camera(object):
 		self.zFar = 10.
 		
 	def apply(self):
+		"""
+		Apply the camera's transformation to the current matrix
+		"""
 		#gl.gluPerspective(self.yFov_rad * 180/pi, self.xFov_rad / self.yFov_rad, self.zNear, self.zFar)
 		gl.gluLookAt(self.eye[0], self.eye[1], self.eye[2], self.tgt[0], self.tgt[1], self.tgt[2], self.up[0], self.up[1], self.up[2])
 		
 	def sphericalRotation(self, dTht_rad, dPhi_rad):
+		"""
+		Perform a spherical rotation of the camera
+		"""
 		polarMargin_rad = 0.01
 		drXyz = self.tgt - self.eye
 		dr = drXyz.norm()
@@ -37,6 +51,9 @@ class Camera(object):
 		self.eye = self.tgt - drXyz
 		
 	def zoom(self, pct):
+		"""
+		Zoom the camera in or out
+		"""
 		min = 0.1
 		drXyz = self.tgt - self.eye
 		dr = max(pct * drXyz.norm(), min)
@@ -44,7 +61,14 @@ class Camera(object):
 		self.eye = self.tgt - drXyz
 		
 class Material(object):
+	"""
+	Material class; defines the material's properties
+	"""
+
 	def __init__(self):
+		"""
+		Initialize the material
+		"""
 		self.ambient_rgb = Vec3()
 		self.diffuse_rgb = Vec3.ones()
 		self.specular_rgb = Vec3.ones()
@@ -54,6 +78,9 @@ class Material(object):
 		self.parameters = {}
 		
 	def addShader(self, vertexPath, fragmentPath):
+		"""
+		Add a shader to the material
+		"""
 		with open(vertexPath, 'r') as h:
 			v = h.read()
 		with open(fragmentPath, 'r') as h:	
@@ -61,6 +88,9 @@ class Material(object):
 		self.shaders.append(Shader([v], [f]))
 		
 	def addTexture(self, imgPath):
+		"""
+		Add a texture to the material
+		"""
 		dir, file = path.split(imgPath)
 		if dir not in resource.path:
 			resource.path.append(dir)
@@ -73,6 +103,9 @@ class Material(object):
 		gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_NEAREST_MIPMAP_LINEAR)
 	
 	def apply(self):
+		"""
+		Apply the material's properties to the current shader
+		"""
 		gl.glEnable(gl.GL_LIGHTING)
 		for s in self.shaders:
 			s.bind()
@@ -97,6 +130,9 @@ class Material(object):
 		gl.glMaterialf(gl.GL_FRONT_AND_BACK, gl.GL_SHININESS, self.shininess)
 	
 	def unapply(self):
+		"""
+		Unapply the material's properties from the current shader
+		"""
 		for i in range(len(self.textures)):
 			gl.glActiveTexture(gl.GL_TEXTURE0+i)
 			gl.glDisable(gl.GL_TEXTURE_2D)
@@ -104,7 +140,14 @@ class Material(object):
 			s.unbind()
 	
 class Thing(object):
+	"""
+	Thing class; defines the basic properties of a scene object
+	"""
+
 	def __init__(self):
+		"""
+		Initialize the thing
+		"""
 		self.material = Material()
 		self.position = Vec3()
 		self.rotation = Mat3()
@@ -113,6 +156,9 @@ class Thing(object):
 		self.children = []
 	
 	def update(self, dt_s):
+		"""
+		Update the thing's position and rotation
+		"""
 		self.position = self.position + dt_s * self.linVel
 		ang_rad = self.angVel.norm() * dt_s
 		if ang_rad > 0:
@@ -123,7 +169,11 @@ class Thing(object):
 			c.update(dt_s)
 		
 	def render(self):
-		# By default, a frame renders its axis as unit RGB line segments
+		"""
+		Render the thing
+
+		By default, a frame renders its axis as unit RGB line segments
+		"""
 		gl.glDisable(gl.GL_TEXTURE_2D)
 		gl.glDisable(gl.GL_LIGHTING)
 		gl.glBegin(gl.GL_LINES)
@@ -139,6 +189,9 @@ class Thing(object):
 		gl.glEnd()
 		
 	def chain(self):
+		"""
+		Chain the thing's children
+		"""
 		gl.glPushMatrix()
 		p = self.position
 		r = self.rotation
@@ -151,14 +204,23 @@ class Thing(object):
 		gl.glPopMatrix()
 
 class Light(Thing):
+	"""
+	Light class; defines the properties of a light source
+	"""
 	nLights = 0
 	
 	def __init__(self):
+		"""
+		Initialize the light
+		"""
 		super(Light, self).__init__()
 		self.id = Light.nLights
 		Light.nLights = Light.nLights + 1
 		
 	def render(self):
+		"""
+		Render the light
+		"""
 		p = self.position
 		a = self.material.ambient_rgb
 		d = self.material.diffuse_rgb

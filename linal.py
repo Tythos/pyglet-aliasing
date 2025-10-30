@@ -1,4 +1,5 @@
-"""Basic linear algebra library streamlined for dynamics applications
+"""
+Basic linear algebra library streamlined for dynamics applications
 """
 
 import warnings
@@ -6,9 +7,15 @@ from math import sqrt, acos, sin, cos
 from pyglet import gl
 
 def raw(*args):
+	"""
+	Convert a list of arguments to a raw OpenGL float array
+	"""
 	return (gl.GLfloat * len(args))(*args)
 	
 def frange(start, inc, end=None):
+	"""
+	Generate a list of floats from start to end with increment inc
+	"""
 	if end is None:
 		end = inc
 		inc = 1.
@@ -19,10 +26,20 @@ def frange(start, inc, end=None):
 	return L
 	
 def getMachEps():
+	"""
+	Calculate the machine epsilon
+	"""
 	return 7./3 - 4./3 - 1.
 
 class Vec3:
+	"""
+	3D vector class
+	"""
+
 	def __init__(self, x=None, y=None, z=None):
+		"""
+		Initialize the vector
+		"""
 		if x is None:
 			self.values = [0,0,0]
 		elif y is None:
@@ -31,83 +48,145 @@ class Vec3:
 			self.values = [x,y,z]
 			
 	def __len__(self):
+		"""
+		Return the length of the vector (e.g., number of components)
+		"""
 		return 3
 
 	def __str__(self):
+		"""
+		Return the string representation of the vector
+		"""
 		return "[%f, %f, %f]'" % (self.values[0], self.values[1], self.values[2])
 		
 	def __getitem__(self, index):
+		"""
+		Get the value at the given index
+		"""
 		return self.values[index]
 		
 	def __setitem__(self, index, value):
+		"""
+		Set the value at the given index
+		"""
 		self.values[index] = value
 		
 	def __add__(self, rhs):
+		"""
+		Add two vectors
+		"""
 		if isinstance(rhs, Vec3):
 			return Vec3(self.values[0] + rhs.values[0], self.values[1] + rhs.values[1], self.values[2] + rhs.values[2])
 		else:
 			return Vec3(self.values[0] + rhs, self.values[1] + rhs, self.values[2] + rhs)
 
 	def __radd__(self, lhs):
+		"""
+		Add a vector to the left of a scalar
+		"""
 		return self + lhs
 		
 	def __sub__(self, rhs):
+		"""
+		Subtract a vector from the left of a scalar
+		"""
 		return self + (rhs * -1)
 		
 	def __rsub__(self, lhs):
+		"""
+		Subtract a scalar from the left of a vector
+		"""
 		return -1 * self + lhs
 		
 	def __mul__(self, rhs):
-		# Scalar or dot product
+		"""
+		Multiply a vector by a scalar or dot product
+		"""
 		if isinstance(rhs, Vec3):
 			return self[0] * rhs[0] + self[1] * rhs[1] + self[2] * rhs[2]
 		else:
 			return Vec3(rhs * self[0], rhs * self[1], rhs * self[2])
 		
 	def __rmul__(self, lhs):
+		"""
+		Multiply a scalar by a vector
+		"""
 		return self * lhs
 		
 	def __pow__(self, rhs):
-		# Cross product
+		"""
+		Cross product
+		"""
 		x = self[1] * rhs[2] - rhs[1] * self[2]
 		y = self[2] * rhs[0] - rhs[2] * self[0]
 		z = self[0] * rhs[1] - rhs[0] * self[1]
 		return Vec3(x,y,z)
 		
 	def __div__(self, rhs):
+		"""
+		Divide a vector by a scalar
+		"""
 		return self * (1.0 / rhs)
 		
 	def __truediv__(self, rhs):
+		"""
+		Divide a vector by a scalar
+		"""
 		return self.__div__(rhs)
 		
 	def norm(self):
+		"""
+		Norm of a vector
+		"""
 		return sqrt(self * self)
 		
 	def normalize(self):
+		"""
+		Normalize a vector
+		"""
 		m = self.norm()
 		return self / m
 		
 	def dot(self, rhs):
+		"""
+		Dot product of two vectors
+		"""
 		return self * rhs
 		
 	def cross(self, rhs):
+		"""
+		Cross product of two vectors
+		"""
 		return self ** rhs
 		
 	def ang(self, rhs):
+		"""
+		Angle between two vectors
+		"""
 		return acos(self * rhs / self.norm() / rhs.norm())
 		
 	def proj(self, rhs):
-		# Returns the projection of self against the RHS
+		"""
+		Projection of self against the RHS
+		"""
 		return self * rhs / rhs.norm()
 		
 	@staticmethod
 	def ones():
+		"""
+		Create a vector of all ones
+		"""
 		return Vec3(1.,1.,1.)
 
-# [row][col]		
 class Mat3:
+	"""
+	3x3 matrix class ([row][col])
+	"""
+
 	def __init__(self, v00=None, v10=None, v20=None, v01=None, v11=None, v21=None, v02=None, v12=None, v22=None):
-		# Default to identity
+		"""
+		Initialize the matrix (defaults to identity)
+		"""
 		self.values = [[1,0,0],[0,1,0],[0,0,1]]
 		if v00 is not None:
 			if v10 is None:
@@ -135,44 +214,77 @@ class Mat3:
 				self.set_row(2, [v20,v21,v22])
 		
 	def __len__(self):
+		"""
+		Return the number of rows in the matrix
+		"""
 		return 3
 
 	def __str__(self):
+		"""
+		Return the string representation of the matrix
+		"""
 		r1 = "[%f, %f, %f\n" % (self.values[0][0], self.values[0][1], self.values[0][2])
 		r2 = " %f, %f, %f\n" % (self.values[1][0], self.values[1][1], self.values[1][2])
 		r3 = " %f, %f, %f]" % (self.values[2][0], self.values[2][1], self.values[2][2])
 		return r1 + r2 + r3
 		
 	def __getitem__(self, row_ndx):
+		"""
+		Get the row at the given index
+		"""
 		return self.get_row(row_ndx)
 		
 	def __setitem__(self, row_ndx, row_vec):
+		"""
+		Set the row at the given index
+		"""
 		self.set_row(row_ndx, row_vec)
 		
 	def get_row(self, ndx):
+		"""
+		Get the row at the given index
+		"""
 		return Vec3(self.values[ndx])
 		
 	def set_row(self, ndx, vec):
+		"""
+		Set the row at the given index
+		"""
 		if isinstance(vec, Vec3):
 			self.values[ndx] = vec
 		else:
 			self.values[ndx] = Vec3(vec)
 		
 	def get_col(self, ndx):
+		"""
+		Get the column at the given index
+		"""
 		return Vec3(self.values[0][ndx], self.values[1][ndx], self.values[2][ndx])
 		
 	def set_col(self, ndx, vec):
+		"""
+		Set the column at the given index
+		"""
 		self.values[0][ndx] = vec[0]
 		self.values[1][ndx] = vec[1]
 		self.values[2][ndx] = vec[2]
 		
 	def __add__(self, rhs):
+		"""
+		Add two matrices
+		"""
 		return Mat3(self[0] + rhs[0], self[1] + rhs[1], self[2] + rhs[2])
 		
 	def __sub__(self, rhs):
+		"""
+		Subtract two matrices
+		"""
 		return self + (rhs * -1)
 		
 	def __mul__(self, rhs):
+		"""
+		Multiply a matrix by a matrix or vector or scalar
+		"""
 		if isinstance(rhs, Mat3):
 			# Matrix product
 			r0 = self.get_row(0)
@@ -190,6 +302,9 @@ class Mat3:
 			return Mat3(self.get_row(0) * rhs, self.get_row(1) * rhs, self.get_row(2) * rhs)
 		
 	def __rmul__(self, lhs):
+		"""
+		Multiply a matrix by a matrix or vector or scalar
+		"""
 		if isinstance(lhs, Mat3):
 			return lhs.__mul__(self)
 		elif isinstance(lhs, Vec3):
@@ -198,6 +313,9 @@ class Mat3:
 			return self * lhs
 		
 	def __pow__(self, rhs):
+		"""
+		Power of a matrix
+		"""
 		if type(rhs) == type(0):
 			lhs = Mat3(self.values)
 			if rhs < 0:
@@ -213,6 +331,9 @@ class Mat3:
 			raise Exception("Only integer powers supported for real-valued matrices")
 			
 	def __div__(self, rhs):
+		"""
+		Divide a matrix by a matrix or vector or scalar
+		"""
 		if isinstance(rhs, Mat3):
 			# Matrix division
 			return self * (rhs.inv())
@@ -224,12 +345,21 @@ class Mat3:
 			return self * (1.0 / rhs)
 	
 	def __truediv__(self, rhs):
+		"""
+		Divide a matrix by a matrix or vector or scalar
+		"""
 		return self.__div__(rhs)
 		
 	def trans(self):
+		"""
+		Transpose a matrix
+		"""
 		return Mat3(self.get_row(0), self.get_row(1), self.get_row(2))
 		
 	def inv(self):
+		"""
+		Invert a matrix
+		"""
 		d = self.det()
 		A = self[1][1] * self[2][2] - self[1][2] * self[2][1]
 		B = self[1][2] * self[2][0] - self[1][0] * self[2][2]
@@ -243,9 +373,15 @@ class Mat3:
 		return Mat3(A, B, C, D, E, F, G, H, I).trans() / d
 		
 	def trace(self):
+		"""
+		Trace of a matrix
+		"""
 		return self[0][0] + self[1][1] + self[2][2]
 		
 	def det(self):
+		"""
+		Determinant of a matrix
+		"""
 		a = self[0][0] * (self[1][1] * self[2][2] - self[1][2] * self[2][1])
 		b = self[0][1] * (self[1][0] * self[2][2] - self[1][2] * self[2][0])
 		c = self[0][2] * (self[1][0] * self[2][1] - self[1][1] * self[2][0])
@@ -253,6 +389,9 @@ class Mat3:
 		
 	@staticmethod
 	def fromQuat(q):
+		"""
+		Create a matrix from a quaternion
+		"""
 		m = Mat3()
 		qr, qi, qj, qk = q
 		m[0][0] = 1 - 2 * qj**2 - 2 * qk**2
@@ -267,33 +406,58 @@ class Mat3:
 		return m
 
 class Rot:
-	# Lower-case applies a rotation to a vector
-	# Upper-case is a frame transformation A => B (A + rotation = B, column vectors = unit vectors of A as evaluated in B)
+	"""
+	Lower-case applies a rotation to a vector
+
+	Upper-case is a frame transformation A => B (A + rotation = B, column vectors = unit vectors of A as evaluated in B)
+	"""
+
 	@staticmethod
 	def x(ang_rad):
+		"""
+		Create a matrix for a rotation around the x-axis
+		"""
 		return Mat3([1., 0., 0.], [0., cos(ang_rad), sin(ang_rad)], [0., -sin(ang_rad), cos(ang_rad)])
 		
 	@staticmethod
 	def y(ang_rad):
+		"""
+		Create a matrix for a rotation around the y-axis
+		"""
 		return Mat3([cos(ang_rad), 0., -sin(ang_rad)], [0., 1., 0.], [sin(ang_rad), 0., cos(ang_rad)])
 		
 	@staticmethod
 	def z(ang_rad):
+		"""
+		Create a matrix for a rotation around the z-axis
+		"""
 		return Mat3([cos(ang_rad), sin(ang_rad), 0.], [-sin(ang_rad), cos(ang_rad), 0.], [0., 0., 1.])
 
 	@staticmethod
 	def X(ang_rad):
+		"""
+		Create a matrix for a rotation around the x-axis
+		"""
 		return Mat3([1., 0., 0.], [0., cos(ang_rad), sin(ang_rad)], [0., -sin(ang_rad), cos(ang_rad)]).trans()
 		
 	@staticmethod
 	def Y(ang_rad):
+		"""
+		Create a matrix for a rotation around the y-axis
+		"""
 		return Mat3([cos(ang_rad), 0., -sin(ang_rad)], [0., 1., 0.], [sin(ang_rad), 0., cos(ang_rad)]).trans()
 		
 	@staticmethod
 	def Z(ang_rad):
+		"""
+		Create a matrix for a rotation around the z-axis
+		"""
 		return Mat3([cos(ang_rad), sin(ang_rad), 0.], [-sin(ang_rad), cos(ang_rad), 0.], [0., 0., 1.]).trans()
 		
 	@staticmethod
 	def q(ang_rad, axis):
+		"""
+		Create a quaternion from an angle and an axis
+		"""
 		s = sin(0.5 * ang_rad)
 		return [cos(0.5 * ang_rad), s * axis[0], s * axis[1], s * axis[2]]

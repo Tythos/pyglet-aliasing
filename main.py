@@ -1,4 +1,5 @@
-"""Pyglet/GLSL aliasing demo, evolved from pythonstuff.org
+"""
+Pyglet/GLSL aliasing demo, evolved from pythonstuff.org
 """
 
 from math import pi, sin, cos, sqrt
@@ -11,6 +12,10 @@ from scene import Thing, Camera, Light
 import stellar
 
 class App(window.Window):
+	"""
+	Application class; extends pyglet window, and defines events & update methods
+	"""
+
 	def __init__(self):
 		config = gl.Config(sample_buffers=1, samples=4, depth_size=16, double_buffer=True)
 		try:
@@ -31,6 +36,9 @@ class App(window.Window):
 		gl.glPolygonMode(gl.GL_FRONT, gl.GL_FILL)
 
 	def on_resize(self, width, height):
+		"""
+		Handle window resize events
+		"""
 		if height == 0:
 			height = 1
 		gl.glViewport(0, 0, width, height)
@@ -41,9 +49,15 @@ class App(window.Window):
 		return event.EVENT_HANDLED
 
 	def update(self, dt):
+		"""
+		Update the scene
+		"""
 		self.scene.update(dt)
 
 	def on_draw(self):
+		"""
+		Draw the scene
+		"""
 		gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
 		gl.glLoadIdentity()
 		self.camera.tgt = -1 * self.camera.eye
@@ -57,6 +71,9 @@ class App(window.Window):
 		self.scene.chain()
 
 	def on_key_press(self, symbol, modifiers):
+		"""
+		Handle key press events
+		"""
 		k = window.key
 		if symbol == k.R:
 			rot = Vec3(0, 0, 0)
@@ -82,6 +99,11 @@ class App(window.Window):
 if __name__ == "__main__":
 	a = App()
 	a.camera.eye = Vec3(6., -2., 2.)
+	l = Light()
+	l.position = Vec3(0.,-10.,0.)
+	l.material.diffuse_rgb = Vec3(0.996,1.,0.831)
+	l.material.specular_rgb = Vec3(0.996,1.,0.831)
+	a.scene.children.append(l)
 	s = Sphere(0.5, 10)
 	s.angVel = 0.5 * Vec3(0.,0.,1.)
 	s.material.shininess = 8.
@@ -91,9 +113,4 @@ if __name__ == "__main__":
 	s.material.addTexture("data/textures/earth-4096x2048-normal.png")
 	s.material.addTexture("data/textures/earth-4096x2048-night.png")
 	a.scene.children.append(s)
-	l = Light()
-	l.position = Vec3(0.,-10.,0.)
-	l.material.diffuse_rgb = Vec3(0.996,1.,0.831)
-	l.material.specular_rgb = Vec3(0.996,1.,0.831)
-	a.scene.children.append(l)
 	app.run()
